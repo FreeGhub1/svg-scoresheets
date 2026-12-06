@@ -36,11 +36,52 @@ tr:hover td{background:#33415588}
 .lib{background:var(--ac2);color:#1e1048;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:6px}
 .note{color:var(--mu);font-size:12px;margin-top:8px;line-height:1.5}
 .heat{display:inline-block;padding:2px 8px;border-radius:6px}
+.filter-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.filter-actions .btn{margin:0}
+.comparison-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.comparison-controls label.ck{margin-left:0}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:700px){
+ header{padding:16px}
+ header h1{font-size:21px;line-height:1.25}
+ header p{font-size:12px;line-height:1.45}
+ main{padding:12px}
+ .card{padding:14px 12px;margin-bottom:12px;border-radius:12px}
+ h2{font-size:14px}
+ .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .chip{min-width:0;width:100%;min-height:58px;padding:10px}
+ .chip b{font-size:12px;line-height:1.25;padding-right:54px}
+ .chip small{display:block;margin-top:4px}
+ .chip .res{padding:2px 7px}
+ .btn{min-height:44px;padding:8px 12px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .kpi{padding:10px 11px}
+ .kpi .v{font-size:23px}
+ .kpi .l{line-height:1.35}
+ .bar{align-items:stretch;flex-direction:column;gap:5px;margin:9px 0}
+ .bar .n{width:100%!important;text-align:left;white-space:normal}
+ .bar .t{min-height:28px}
+ .comparison-controls select{min-height:44px}
+ .comparison-controls .ck input{width:18px;height:18px;vertical-align:middle}
+ table{font-size:12px}
+ th,td{padding:7px 6px}
+ th:first-child,td:first-child{position:sticky;left:0;z-index:2}
+ th:first-child{z-index:3}
+ td:first-child{background:var(--card)}
+ tr:hover td:first-child{background:#334155}
+ .table-scroll{scrollbar-width:thin}
+}
+@media (max-width:420px){
+ .chips{grid-template-columns:minmax(0,1fr)}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .comparison-controls{align-items:flex-start}
+ .comparison-controls>select{width:100%}
+}
 </style></head><body>
 <header><h1>🏐 SVG Lüneburg III – Spielerübersicht</h1><p>Oberliga 2 Männer 2026/27 · rekonstruiert aus den Score Sheets · Libero ersetzt Mittelangreifer in der Hinterreihe</p></header>
 <main>
 <div class="card"><h2>Spiele filtern</h2>
-<div style="margin-bottom:10px"><button class="btn" id="all">Alle</button><button class="btn" id="none">Keine</button><button class="btn" id="home">Nur Heim</button><button class="btn" id="away">Nur Auswärts</button><button class="btn" id="win">Nur Siege</button></div>
+<div class="filter-actions"><button class="btn" id="all">Alle</button><button class="btn" id="none">Keine</button><button class="btn" id="home">Nur Heim</button><button class="btn" id="away">Nur Auswärts</button><button class="btn" id="win">Nur Siege</button></div>
 <div class="chips" id="chips"></div></div>
 <div class="card"><div class="kpis" id="kpis"></div></div>
 <div class="card"><h2>💪 Unsere Stärken &amp; KPIs (Auswahl oben)</h2><div class="kpis" id="skpis"></div>
@@ -49,13 +90,13 @@ tr:hover td{background:#33415588}
 <div class="card"><h2>🛡️ Perspektive der Gegner (Auswahl oben)</h2><div class="kpis" id="okpis"></div>
 <div style="margin-top:16px"><div class="note" style="margin:0 0 6px">Aufschlagserien <b>gegen uns</b>: Punkte des Gegners in Folge</div><div id="ohist"></div></div>
 <div class="note">Gegner-Quote = Anteil der Rallys, die der Gegner im eigenen Aufschlag gewinnt (= 100 % minus unser Side-out). Gegnerische Serien enthalten Asse und unsere Fehler (nicht trennbar). Bei wenigen Spielen sind Unterschiede zwischen Gegnern oft Zufall.</div></div>
-<div class="card"><h2>📋 Spiele im Überblick (Auswahl oben)</h2><div style="overflow:auto"><table id="ttbl"></table></div></div>
+<div class="card"><h2>📋 Spiele im Überblick (Auswahl oben)</h2><div class="table-scroll"><table id="ttbl"></table></div></div>
 <div class="card"><h2>Spieler im Vergleich</h2>
-<div style="margin-bottom:12px">Kennzahl: <select id="metric"></select>
+<div class="comparison-controls">Kennzahl: <select id="metric"></select>
 <label class="ck"><input type="checkbox" id="showLib" checked> Libero anzeigen</label>
 <label class="ck">Min. Rallys: <select id="minR"><option value="0">alle</option><option value="50">50</option><option value="100">100</option><option value="200">200</option></select></label></div>
 <div id="bars"></div><div class="note" id="mnote"></div></div>
-<div class="card"><h2>Detailtabelle (Klick auf Spaltenkopf sortiert)</h2><div style="overflow:auto;max-height:620px"><table id="tbl"></table></div>
+<div class="card"><h2>Detailtabelle (Klick auf Spaltenkopf sortiert)</h2><div class="table-scroll" style="max-height:620px"><table id="tbl"></table></div>
 <div class="note">Rallys = Rallys auf dem Feld; Mittelangreifer zählen in Rallys, in denen der Libero für sie spielt (Pos. V/VI), nicht mit. Der Libero ist rekonstruiert (kein Eintrag im Bericht): Er ersetzt den Mittelangreifer in der Hinterreihe, nie im Aufschlag. Kreißl war nur am 19.09. Libero, seine Rallys setzen sich aus Feld- und Libero-Einsatz zusammen.
 Aufschlagserie = ununterbrochene Aufschlagfolge; Punkte im Aufschlag enthalten Asse und Gegnerfehler. Plus/Minus = Punkte des Teams minus Punkte des Gegners, solange der Spieler auf dem Feld stand.</div></div>
 <div class="card"><h2>Auszeiten-Analyse (Auswahl oben)</h2><div id="az"></div>
@@ -161,13 +202,13 @@ function timeouts(AZ,ms){const el=document.getElementById("az");
  el.innerHTML=`<div class="kpis">${k("Unsere Auszeiten",W.length)}${k("Auszeiten Gegner",G.length)}
  ${k("Pro Satz (wir)",sets?f(W.length/sets,2):"–")}${k("In gewonnenen Sätzen (wir, je Satz)",nSetsWon?f(cnt(W,true)/nSetsWon,2):"–")}${k("In verlorenen Sätzen (wir, je Satz)",nSetsLost?f(cnt(W,false)/nSetsLost,2):"–")}
  ${k("Unser Ø Rückstand bei AZ",W.length?f1(avg(W,x=>x.opp-x.own))+" Pkt":"–")}${k("Ø Gegnerserie vor unserer AZ",W.length?f1(avg(W,x=>x.run))+" Pkt":"–")}</div>
- <table style="margin-top:14px"><tr><th>Wirkung der Auszeit</th><th>Unsere AZ</th><th>AZ der Gegner</th></tr>
+ <div class="table-scroll"><table style="margin-top:14px"><tr><th>Wirkung der Auszeit</th><th>Unsere AZ</th><th>AZ der Gegner</th></tr>
  <tr><td>Nächster Punkt geht ans nehmende Team</td><td>${stopped(W)}</td><td>${stopped(G)}</td></tr>
  <tr><td>Punktequote in den 5 Rallys danach (nehmendes Team)</td><td>${W.length?f(p5(W),0)+" %":"–"}</td><td>${G.length?f(p5(G),0)+" %":"–"}</td></tr>
  <tr><td>Ø Länge der Serie davor</td><td>${W.length?f1(avg(W,x=>x.run)):"–"}</td><td>${G.length?f1(avg(G,x=>x.run)):"–"}</td></tr>
- <tr><td>Satz danach gewonnen (nehmendes Team)</td><td>${pc(cnt(W,true),W.length)}</td><td>${pc(cnt(G,true),G.length)}</td></tr></table>
+ <tr><td>Satz danach gewonnen (nehmendes Team)</td><td>${pc(cnt(W,true),W.length)}</td><td>${pc(cnt(G,true),G.length)}</td></tr></table></div>
  <div class="note">Zufallsbasis: Das Team, das gerade eine Serie spielt, gewinnt den nächsten Punkt im Schnitt etwa so oft wie sein Side-out/Aufschlag-Wert. Ein Wert unter 50 % nach der Auszeit heißt: Die Auszeit hat den Lauf nicht gebrochen.</div>
- <h2 style="margin-top:16px">Alle Auszeiten</h2><div style="overflow:auto;max-height:420px"><table><tr><th>Spiel</th><th>Satz</th><th>Wer</th><th>Stand (nehmend:Gegner)</th><th>Serie davor</th><th>Nächste 5 Rallys</th><th>Satz</th></tr>`+
+ <h2 style="margin-top:16px">Alle Auszeiten</h2><div class="table-scroll" style="max-height:420px"><table><tr><th>Spiel</th><th>Satz</th><th>Wer</th><th>Stand (nehmend:Gegner)</th><th>Serie davor</th><th>Nächste 5 Rallys</th><th>Satz</th></tr>`+
  [...AZ].sort((a,b)=>dm[a.m].datum.localeCompare(dm[b.m].datum)||a.s-b.s).map(x=>`<tr><td>${fmtD(dm[x.m].datum)} ${dm[x.m].gegner}</td><td>${x.s}</td><td>${x.we?"wir":"Gegner"}</td><td>${x.own}:${x.opp}</td><td><b style="color:${HC[Math.min(x.run,6)]}">${x.run}</b></td><td style="letter-spacing:3px">${x.after.map(v=>`<span style="color:${v?"#34d399":"#f87171"}">${v?"●":"○"}</span>`).join("")}</td><td>${x.won?"✔":"✖"}</td></tr>`).join("")+`</table></div>
  <div class="note"><b>● = Punkt für das nehmende Team, ○ = Punkt für den Gegner.</b></div>`}
 function table(){const A=window._rows,val=window._val,cols=window._cols;
