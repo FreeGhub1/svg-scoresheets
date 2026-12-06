@@ -176,24 +176,28 @@ function team(ms){const S=k=>ms.reduce((s,m)=>s+m[k],0);
  const R=D.oruns.filter(x=>sel.has(x.m)),n=R.length,h=[0,1,2,3,4,5,6].map(p=>R.filter(x=>x.pts===p).length);
  const mx=R.length?Math.max(...R.map(x=>x.pts)):0,top=R.filter(x=>x.pts===mx&&mx>0).map(x=>`${x.name.split(",")[0]} (${fmtD(dm[x.m].datum)} S${x.s})`);
  const kp=a=>a.map(([l,v])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
- const O=D.runs.filter(x=>sel.has(x.m)),on=O.length,oh=[0,1,2,3,4,5,6,7].map(p=>O.filter(x=>x.pts===(p===7?x.pts:p)&&(p<7||x.pts>=7)).length).slice(0,Math.max(7,Math.min(8,(on?Math.max(...O.map(x=>x.pts)):0)+1)));
- const omx=on?Math.max(...O.map(x=>x.pts)):0,otop=O.filter(x=>x.pts===omx&&omx>0).map(x=>`${x.name.split(",")[0]} (${fmtD(dm[x.m].datum)} S${x.s})`);
+ const O=D.runs.filter(x=>sel.has(x.m)),on=O.length,omx=on?Math.max(...O.map(x=>x.pts)):0;
+ const oh=Array.from({length:omx+1},(_,p)=>O.filter(x=>x.pts===p).length);
+ const otop=O.filter(x=>x.pts===omx&&omx>0).map(x=>`${x.name.split(",")[0]} (${fmtD(dm[x.m].datum)} S${x.s})`);
  const nS=D.dur.filter(ok).length;
  const knownSpectators=ms.filter(m=>Number.isInteger(m.spectators)).length;
  const completeSpectators=ms.length>0&&knownSpectators===ms.length;
  document.getElementById("skpis").innerHTML=kp([["Punkte im eigenen Aufschlag",pc(S("bp"),S("bpn"))],["Eigene Aufschlagserien",on],["Längste eigene Serie",omx?omx+" Pkt":"–"],["Serien ab 3 Pkt",pc(O.filter(x=>x.pts>=3).length,on)],["Spielzeit (Sätze)",hm_(mins)],["Zuschauer gesamt",completeSpectators?S("spectators"):"–"],["Ø Dauer pro Satz",nS?Math.round(mins/nS)+" min":"–"],["Unsere Auszeiten",AZ.filter(x=>x.we).length],["Verwarnungen gegen uns",SN.filter(x=>x.we).length]]);
  document.getElementById("spectatorNote").textContent=ms.length&&!completeSpectators?`Zuschauerangaben fehlen für ${ms.length-knownSpectators} von ${ms.length} Spielen; daher kein Gesamtwert.`:"";
  document.getElementById("okpis").innerHTML=kp([["Gegner-Quote im eigenen Aufschlag",pc(S("son")-S("so"),S("son"))],["Gegner-Serien",n],["Längste Serie gegen uns",mx?mx+" Pkt":"–"],["Serien ab 3 Pkt",pc(R.filter(x=>x.pts>=3).length,n)],["Auszeiten der Gegner",AZ.filter(x=>!x.we).length],["Verwarnungen gegen Gegner",SN.filter(x=>!x.we).length]]);
- const bars=(h,lbl)=>{const hm=Math.max(1,...h);return h.map((c,p)=>`<div class="bar"><div class="n" style="width:70px">${p}${p===7&&lbl?"+":""} Pkt</div><div class="t" style="display:flex;align-items:center"><div class="f" style="width:${92*c/hm}%;background:${HC[Math.min(p,6)]}"></div><span style="margin-left:8px;font-weight:700;font-size:13px">${c}</span></div></div>`).join("")};
- document.getElementById("shist").innerHTML=bars(oh,true)+(otop.length?`<div class="note">Längste: ${otop.join(", ")}</div>`:"");
- document.getElementById("ohist").innerHTML=bars(h,false)+(top.length?`<div class="note">Längste: ${top.join(", ")}</div>`:"");
+ const bars=h=>{const hm=Math.max(1,...h);return h.map((c,p)=>`<div class="bar"><div class="n" style="width:70px">${p} Pkt</div><div class="t" style="display:flex;align-items:center"><div class="f" style="width:${92*c/hm}%;background:${HC[Math.min(p,6)]}"></div><span style="margin-left:8px;font-weight:700;font-size:13px">${c}</span></div></div>`).join("")};
+ document.getElementById("shist").innerHTML=bars(oh)+(otop.length?`<div class="note">Längste: ${otop.join(", ")}</div>`:"");
+ document.getElementById("ohist").innerHTML=bars(h)+(top.length?`<div class="note">Längste: ${top.join(", ")}</div>`:"");
  document.getElementById("ttbl").innerHTML="<tr><th>Spiel</th><th>Eigener Aufschlag</th><th>Längste Serie von uns</th><th>Längste Serie gegen uns</th><th>Dauer</th><th>Auszeiten wir:Gegner</th><th>Verwarnungen</th></tr>"+ms.map(m=>{const r=D.oruns.filter(x=>x.m===m.id),x=r.length?Math.max(...r.map(y=>y.pts)):0;
   const ro=D.runs.filter(y=>y.m===m.id),ox=ro.length?Math.max(...ro.map(y=>y.pts)):0;
   const mz=D.dur.filter(y=>y.m===m.id),az=D.az.filter(y=>y.m===m.id),sn=D.san.filter(y=>y.m===m.id);
   return`<tr><td>${fmtD(m.datum)} ${m.heim?'🏠':'✈️'} ${m.gegner}</td><td>${pc(m.bp,m.bpn)}</td><td><b style="color:${HC[Math.min(ox,6)]}">${ox}</b></td><td><b style="color:${HC[Math.min(x,6)]}">${x}</b></td><td>${hm_(mz.reduce((s,y)=>s+y.min,0))}</td><td>${az.filter(y=>y.we).length}:${az.filter(y=>!y.we).length}</td><td>${sn.length?sn.map(y=>(y.we?"wir":"Gegner")+" "+y.name.split(",")[0]).join(", "):"–"}</td></tr>`}).join("");
  timeouts(AZ,ms)}
+let timeoutFilter="all";
 function timeouts(AZ,ms){const el=document.getElementById("az");
  const W=AZ.filter(x=>x.we),G=AZ.filter(x=>!x.we),avg=(a,f)=>a.length?a.reduce((s,x)=>s+f(x),0)/a.length:0;
+ const visibleTimeouts=AZ.filter(x=>timeoutFilter==="ours"?x.we:timeoutFilter==="opponents"?!x.we:true)
+  .sort((a,b)=>dm[a.m].datum.localeCompare(dm[b.m].datum)||a.s-b.s);
  const nxt=a=>a.filter(x=>x.after.length).map(x=>x.after[0]),p5=a=>{const v=a.flatMap(x=>x.after);return v.length?100*v.reduce((s,x)=>s+x,0)/v.length:0};
  const stopped=a=>a.length?Math.round(100*a.filter(x=>x.after[0]===1).length/a.length)+" %":"–";
  const sets=ms.reduce((s,m)=>s+D.dur.filter(y=>y.m===m.id).length,0);
@@ -212,9 +216,15 @@ function timeouts(AZ,ms){const el=document.getElementById("az");
  <tr><td>Ø Länge der Serie davor</td><td>${W.length?f1(avg(W,x=>x.run)):"–"}</td><td>${G.length?f1(avg(G,x=>x.run)):"–"}</td></tr>
  <tr><td>Satz danach gewonnen (nehmendes Team)</td><td>${pc(cnt(W,true),W.length)}</td><td>${pc(cnt(G,true),G.length)}</td></tr></table></div>
  <div class="note">Zufallsbasis: Das Team, das gerade eine Serie spielt, gewinnt den nächsten Punkt im Schnitt etwa so oft wie sein Side-out/Aufschlag-Wert. Ein Wert unter 50 % nach der Auszeit heißt: Die Auszeit hat den Lauf nicht gebrochen.</div>
- <h2 style="margin-top:16px">Alle Auszeiten</h2><div class="table-scroll" style="max-height:420px"><table><tr><th>Spiel</th><th>Satz</th><th>Wer</th><th>Stand (nehmend:Gegner)</th><th>Serie davor</th><th>Nächste 5 Rallys</th><th>Satz</th></tr>`+
- [...AZ].sort((a,b)=>dm[a.m].datum.localeCompare(dm[b.m].datum)||a.s-b.s).map(x=>`<tr><td>${fmtD(dm[x.m].datum)} ${dm[x.m].gegner}</td><td>${x.s}</td><td>${x.we?"wir":"Gegner"}</td><td>${x.own}:${x.opp}</td><td><b style="color:${HC[Math.min(x.run,6)]}">${x.run}</b></td><td style="letter-spacing:3px">${x.after.map(v=>`<span style="color:${v?"#34d399":"#f87171"}">${v?"●":"○"}</span>`).join("")}</td><td>${x.won?"✔":"✖"}</td></tr>`).join("")+`</table></div>
- <div class="note"><b>● = Punkt für das nehmende Team, ○ = Punkt für den Gegner.</b></div>`}
+ <h2 style="margin-top:16px">Alle Auszeiten</h2><div class="comparison-controls"><label class="ck">Anzeige:
+ <select id="timeoutFilter"><option value="all">Alle</option><option value="ours">Unsere Auszeiten</option><option value="opponents">Auszeiten der Gegner</option></select></label></div>
+ <div class="table-scroll" style="max-height:420px"><table><tr><th>Spiel</th><th>Satz</th><th>Wer</th><th>Stand (nehmend:Gegner)</th><th>Serie davor</th><th>Nächste 5 Rallys</th><th>Satz</th></tr>`+
+ visibleTimeouts.map(x=>`<tr><td>${fmtD(dm[x.m].datum)} ${dm[x.m].gegner}</td><td>${x.s}</td><td>${x.we?"wir":"Gegner"}</td><td>${x.own}:${x.opp}</td><td><b style="color:${HC[Math.min(x.run,6)]}">${x.run}</b></td><td style="letter-spacing:3px">${x.after.map(v=>`<span style="color:${v?"#34d399":"#f87171"}">${v?"●":"○"}</span>`).join("")}</td><td>${x.won?"✔":"✖"}</td></tr>`).join("")+`</table></div>
+ <div class="note"><b>● = Punkt für das nehmende Team, ○ = Punkt für den Gegner.</b></div>`;
+ const timeoutSelect=document.getElementById("timeoutFilter");
+ timeoutSelect.value=timeoutFilter;
+ timeoutSelect.onchange=()=>{timeoutFilter=timeoutSelect.value;timeouts(AZ,ms)}
+}
 function table(){const A=window._rows,val=window._val,cols=window._cols;
  const S=[...A].sort((a,b)=>{const x=val(a,sk),y=val(b,sk);return (typeof x==="string"?x.localeCompare(y):x-y)*sd});
  const maxR=Math.max(1,...A.map(a=>a.rallies));
